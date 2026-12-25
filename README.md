@@ -2,6 +2,8 @@
 
 A small fact-check helper for the family.
 
+Live at https://michaelcpattinson-star.github.io/hang-on-a-minute/
+
 Paste a post or type a question. It asks a few quick questions, then shows what to look at and where to check it.
 
 It does not decide what is true. It points out the usual tricks, explains how that kind of claim tends to get stretched, and builds search links to Full Fact, Google Fact Check, the BBC, the NHS and others.
@@ -20,7 +22,7 @@ Optional. It calls the Claude API straight from the browser with web search swit
 
 1. In this repo go to **Settings → Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
-3. After a minute it is live at `https://<your-username>.github.io/<repo-name>/`.
+3. After a minute it is live at the address above.
 
 The page asks search engines not to list it, but anyone with the link can open it.
 
