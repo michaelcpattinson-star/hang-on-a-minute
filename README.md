@@ -18,6 +18,10 @@ Every result runs four checks in order: who's behind it, is it real, is the numb
 
 Optional. It calls the Claude API straight from the browser with web search switched on. It needs an Anthropic API key pasted in under **AI helper settings** at the bottom of the page, once per device. The key is kept in that browser's local storage. **Never put the key in this repo**: the repo is public. Set a monthly spend limit on the account. The model name and the agent's rules are `MODEL` and `AGENT_RULES` in `index.html`. Without a key the page offers a prompt to copy into any AI instead.
 
+### Family password
+
+So the family doesn't each need the key, the owner can lock it with a password: open **Owner: set a family password** at the bottom of the page, paste the key, choose a long password, and save the output as `family.json` in this repo. Family members then type the password once per device. `family.json` holds the key encrypted (AES-GCM, PBKDF2 with 600,000 rounds). It is only as strong as the password, and the file is public, so use a long one and keep the spending limit on. To change the password or the key, make a new `family.json`. Never commit the key itself or the password.
+
 ## Putting it online
 
 1. In this repo go to **Settings → Pages**.

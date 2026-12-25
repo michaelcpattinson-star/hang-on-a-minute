@@ -207,6 +207,12 @@
       </div>
     </div>
     <div id="a-off">
+      <form id="f-wrap" hidden>
+        <label for="f-pass">Type the family password to switch on the AI helper on this device</label>
+        <input type="password" id="f-pass" autocomplete="off">
+        <button class="btn" type="submit">Switch it on</button>
+        <p class="small" id="f-msg" aria-live="polite"></p>
+      </form>
       <p class="small">The built-in AI isn't set up on this device yet. <button class="back" type="button" data-open-settings style="margin:0">Set it up</button>, or copy this into Claude, ChatGPT or similar. It asks for sources and for what's uncertain, not just a yes or no.</p>
       <div class="promptbox" id="r-prompt"></div>
       <button class="btn ghost" id="r-copy" type="button">Copy the prompt</button>
@@ -231,6 +237,22 @@
       <p><button class="btn ghost" id="k-save" type="button">Save on this device</button>
       <button class="btn ghost" id="k-remove" type="button">Remove the key</button></p>
       <p id="k-msg" aria-live="polite"></p>
+    </details>
+    <details id="o-wrap">
+      <summary>Owner: set a family password</summary>
+      <p>This locks your API key with a password, so the family only has to type the password once on each device. Nothing is sent anywhere. The locking happens in this browser.</p>
+      <p>The locked key is stored in the site's public code. Anyone who guesses the password gets the key, so make it long and set a spending limit on the account.</p>
+      <label for="o-key">API key</label>
+      <input type="password" id="o-key" autocomplete="off" spellcheck="false">
+      <label for="o-pass">Family password (14 characters or more)</label>
+      <input type="password" id="o-pass" autocomplete="off">
+      <p><button class="btn ghost" id="o-make" type="button">Lock the key</button></p>
+      <p id="o-msg" aria-live="polite"></p>
+      <div id="o-out-wrap" hidden>
+        <p>This is the locked key. It is safe to share. Copy it and give it to whoever looks after the site, to save as <b>family.json</b>.</p>
+        <div class="promptbox" id="o-out"></div>
+        <p><button class="btn ghost" id="o-copy" type="button">Copy the locked key</button></p>
+      </div>
     </details>
     <p>This page does not decide what is true. It shows you what to look at and sends you to people who check things for a living.</p>
     <p>Sources are chosen the same way whoever the claim suits: official statisticians, auditors, independent fact-checkers and university research units, each linked so you can read it yourself. If one looks wrong, follow the link and check.</p>
@@ -1003,6 +1025,7 @@ if (typeof document !== "undefined") (function () {
     $("a-start").hidden = false;
     $("k-state").textContent = has ? "A key is saved on this device." : "No key saved on this device.";
     $("k-remove").hidden = !has;
+    if (typeof drawFamily === "function") drawFamily();
   }
 
   $("a-start").addEventListener("click", function () {
@@ -1032,6 +1055,63 @@ if (typeof document !== "undefined") (function () {
     el.addEventListener("click", function () { $("k-wrap").open = true; $("k-wrap").scrollIntoView(); $("k-input").focus(); });
   });
   drawAgent();
+
+  /* ---------- 6. Family password: a locked copy of the key lives in family.json ---------- */
+
+  var locked = null, ITER = 600000, MINPASS = 14;
+  var b64 = function (buf) { var s = "", a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+  var unb64 = function (s) { var bin = atob(s), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
+
+  function deriveKey(pass, salt, iter) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function lockKey(apiKey, pass) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return deriveKey(pass, salt, ITER).then(function (k) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(apiKey));
+    }).then(function (ct) { return JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) }); });
+  }
+  function unlockKey(blob, pass) {
+    return deriveKey(pass, unb64(blob.salt), blob.iter).then(function (k) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(blob.iv) }, k, unb64(blob.ct));
+    }).then(function (pt) { return new TextDecoder().decode(pt); });
+  }
+  function drawFamily() { $("f-wrap").hidden = !(locked && !getKey()); }
+
+  if (window.crypto && crypto.subtle && /^https?:$/.test(location.protocol)) {
+    fetch("family.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.v === 1 && j.salt && j.iv && j.ct && j.iter) { locked = j; drawFamily(); }
+    }).catch(function () {});
+  }
+  $("f-wrap").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var p = $("f-pass").value;
+    if (!p || !locked) return;
+    $("f-msg").textContent = "Checking\u2026";
+    unlockKey(locked, p).then(function (k) {
+      $("f-pass").value = ""; $("f-msg").textContent = "";
+      setKey(k); drawAgent(); drawFamily();
+    }, function () { $("f-msg").textContent = "That isn't the family password. Check the spelling and capitals."; });
+  });
+  $("o-make").addEventListener("click", function () {
+    var k = $("o-key").value.trim(), p = $("o-pass").value;
+    if (!k) { $("o-msg").textContent = "Paste the API key first."; return; }
+    if (p.length < MINPASS) { $("o-msg").textContent = "Use at least " + MINPASS + " characters. Four unrelated words works well. The locked key sits in a public place, so a short password can be guessed by a computer."; return; }
+    if (!(window.crypto && crypto.subtle)) { $("o-msg").textContent = "This browser can't do the locking. Open the site over https in a current browser."; return; }
+    $("o-msg").textContent = "Locking\u2026";
+    lockKey(k, p).then(function (out) {
+      $("o-key").value = ""; $("o-pass").value = "";
+      $("o-out").textContent = out; $("o-out-wrap").hidden = false;
+      $("o-msg").textContent = "Done. The key and password have been cleared from this page.";
+    }, function () { $("o-msg").textContent = "Something went wrong. Try again."; });
+  });
+  $("o-copy").addEventListener("click", function () {
+    var t = $("o-out").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { $("o-copy").textContent = "Copied"; });
+  });
 
   $("again").addEventListener("click", reset);
   $("home").addEventListener("click", reset);
