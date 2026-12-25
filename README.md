@@ -1,4 +1,4 @@
-# A Bit of Nuance
+# Hang On a Minute
 
 A small fact-check helper for the family.
 
@@ -8,7 +8,13 @@ It does not decide what is true. It points out the usual tricks, explains how th
 
 ## How it works
 
-One file: `index.html`. No server, no accounts, no tracking, no API keys. Nothing typed into it leaves the device until someone taps a search link.
+One file: `index.html`. No server, no accounts, no tracking. Nothing typed into it leaves the device until someone taps a search link or asks the AI helper.
+
+Every result runs four checks in order: who's behind it, is it real, is the number right, does the conclusion follow.
+
+## The AI helper
+
+Optional. It calls the Claude API straight from the browser with web search switched on. It needs an Anthropic API key pasted in under **AI helper settings** at the bottom of the page, once per device. The key is kept in that browser's local storage. **Never put the key in this repo**: the repo is public. Set a monthly spend limit on the account. The model name and the agent's rules are `MODEL` and `AGENT_RULES` in `index.html`. Without a key the page offers a prompt to copy into any AI instead.
 
 ## Putting it online
 
