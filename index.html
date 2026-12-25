@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>A Bit of Nuance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe45c'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-size='42' font-weight='700' text-anchor='middle' fill='%231d1b16'%3E~%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f7f2e6;
+    --card: #fffdf7;
+    --ink: #1d1b16;
+    --soft: #5c564a;
+    --line: #d9d0bb;
+    --marker: #ffe45c;
+    --stop: #b3261e;
+    --go: #1f5c3a;
+    --blue: #1a4480;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #191712; --card: #23201a; --ink: #f1ead9; --soft: #b5ac98;
+      --line: #423d31; --marker: #6b5c00; --stop: #ff8a80; --go: #8fd3a8; --blue: #9cc3ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--sans); font-size: 19px; line-height: 1.5;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 18px 60px; }
+  header { padding: 10px 0 18px; }
+  .brand {
+    font-family: var(--serif); font-weight: 700; font-size: 1.05rem;
+    letter-spacing: .01em; background: none; border: 0; color: inherit; padding: 0; cursor: pointer;
+  }
+  .brand span { background: var(--marker); padding: 0 .3em; border-radius: 2px; }
+  h1 { font-family: var(--serif); font-size: 2.1rem; line-height: 1.12; margin: 18px 0 10px; }
+  h2 { font-family: var(--serif); font-size: 1.4rem; line-height: 1.2; margin: 34px 0 8px; }
+  h2:focus, h1:focus { outline: none; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--soft); }
+  .small { font-size: .88rem; color: var(--soft); }
+  textarea, input[type=text] {
+    width: 100%; font: inherit; color: inherit; background: var(--card);
+    border: 2px solid var(--ink); border-radius: 4px; padding: 12px 14px;
+  }
+  textarea { min-height: 170px; resize: vertical; }
+  textarea:focus, input:focus, button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--blue); outline-offset: 2px;
+  }
+  .btn {
+    display: inline-block; font: inherit; font-weight: 700; cursor: pointer;
+    background: var(--ink); color: var(--paper); border: 2px solid var(--ink);
+    border-radius: 4px; padding: 13px 22px; margin-top: 12px; text-decoration: none;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; }
+  .examples { margin-top: 22px; }
+  .examples button {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: .95rem;
+    background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink);
+    padding: 11px 0; cursor: pointer;
+  }
+  .examples button::before { content: "Try: "; color: var(--soft); }
+  .step { font-size: .88rem; color: var(--soft); letter-spacing: .06em; text-transform: uppercase; margin: 14px 0 0; }
+  .opts { display: grid; gap: 10px; margin-top: 16px; }
+  .opts button {
+    font: inherit; text-align: left; background: var(--card); color: var(--ink);
+    border: 2px solid var(--line); border-radius: 4px; padding: 14px 16px; cursor: pointer;
+  }
+  .opts button:hover { border-color: var(--ink); }
+  .back { background: none; border: 0; font: inherit; color: var(--soft); text-decoration: underline; padding: 0; margin-top: 22px; cursor: pointer; }
+  .clip {
+    background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--ink);
+    padding: 14px 16px; margin: 16px 0; font-family: var(--serif); font-size: 1.05rem;
+    white-space: pre-wrap; overflow-wrap: anywhere; max-height: 340px; overflow: auto;
+  }
+  mark { background: var(--marker); color: inherit; padding: 0 .12em; border-radius: 2px; }
+  .verdict { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 8px 0 0; }
+  .verdict.stop { border-top-color: var(--stop); }
+  .verdict.stop h1 { color: var(--stop); }
+  .verdict.calm { border-top-color: var(--go); }
+  ol.plain, ul.plain { padding-left: 1.2em; margin: 8px 0 0; }
+  ol.plain li, ul.plain li { margin-bottom: 12px; }
+  li b, p b { font-weight: 700; }
+  .links { display: grid; gap: 8px; margin-top: 12px; }
+  .links a {
+    display: block; background: var(--card); border: 2px solid var(--line); border-radius: 4px;
+    padding: 12px 14px; color: var(--ink); text-decoration: none;
+  }
+  .links a:hover { border-color: var(--ink); }
+  .links a b { color: var(--blue); text-decoration: underline; }
+  .links a span { display: block; font-size: .88rem; color: var(--soft); }
+  .promptbox {
+    background: var(--card); border: 1px dashed var(--soft); border-radius: 4px; padding: 12px 14px;
+    font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto;
+  }
+  .brief { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 6px 16px 10px; margin-top: 14px; }
+  .brief h3 { font-family: var(--serif); font-size: 1.2rem; margin: 12px 0 0; }
+  .tag { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin: 16px 0 0; font-weight: 700; }
+  .tag.fair { color: var(--go); }
+  ul.src { padding-left: 1.2em; margin: 8px 0 12px; font-size: .95rem; }
+  ul.src li { margin-bottom: 8px; }
+  ul.src a, footer a { color: var(--blue); }
+  .worries { margin-top: 34px; }
+  .worries h2 { margin-bottom: 2px; }
+  .worries button { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); padding: 12px 0; cursor: pointer; }
+  .worries button::after { content: " \203A"; color: var(--soft); }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><button class="brand" id="home" type="button">A Bit of <span>Nuance</span></button></header>
+
+  <!-- 1. Paste -->
+  <section id="s-start">
+    <h1 tabindex="-1">Seen something and not sure about it?</h1>
+    <p class="lede">Paste the post, or type your question. You'll get a few quick questions, then the things worth checking and where to check them.</p>
+    <label for="claim" class="small">The post or question</label>
+    <textarea id="claim" placeholder="Paste or type here"></textarea>
+    <button class="btn" id="go" type="button" disabled>Have a look</button>
+    <div class="examples" id="examples"></div>
+    <div class="worries">
+      <h2>Common worries</h2>
+      <p class="small">What's fair about each one, where it gets stretched, and where the evidence is.</p>
+      <div id="worries"></div>
+    </div>
+  </section>
+
+  <!-- Brief -->
+  <section id="s-brief" hidden>
+    <h1 id="b-title" tabindex="-1"></h1>
+    <div id="b-body"></div>
+    <button class="back" id="b-back" type="button">Back</button>
+  </section>
+
+  <!-- 2. Questions -->
+  <section id="s-ask" hidden>
+    <p class="step" id="q-step"></p>
+    <h1 id="q-title" tabindex="-1"></h1>
+    <p class="lede" id="q-help"></p>
+    <div class="opts" id="q-opts"></div>
+    <button class="back" id="q-back" type="button">Back</button>
+  </section>
+
+  <!-- 3. Result -->
+  <section id="s-result" hidden>
+    <div class="verdict" id="r-verdict">
+      <h1 id="r-head" tabindex="-1"></h1>
+      <p id="r-sub"></p>
+    </div>
+
+    <div id="r-flags-wrap">
+      <h2>What stood out</h2>
+      <div class="clip" id="r-clip"></div>
+      <ul class="plain" id="r-flags"></ul>
+    </div>
+
+    <div id="r-brief-wrap">
+      <h2>A fair worry? What the evidence says</h2>
+      <p class="small">This touches a subject where real concerns and stretched claims get mixed together. Here is each, with sources.</p>
+      <div id="r-briefs"></div>
+    </div>
+
+    <h2>The bit of nuance</h2>
+    <ul class="plain" id="r-nuance"></ul>
+
+    <h2>What to do now</h2>
+    <ol class="plain" id="r-steps"></ol>
+
+    <h2>Look it up</h2>
+    <p class="small">These are the search words. Change them if they miss the point. Fewer words usually works better.</p>
+    <input type="text" id="r-terms" aria-label="Search words" autocomplete="off" autocapitalize="off">
+    <div class="links" id="r-links"></div>
+
+    <h2>Ask an AI, properly</h2>
+    <p class="small">Copy this into Claude, ChatGPT or similar. It asks for sources and for what's uncertain, not just a yes or no. Still read the sources it gives you.</p>
+    <div class="promptbox" id="r-prompt"></div>
+    <button class="btn ghost" id="r-copy" type="button">Copy the prompt</button>
+
+    <div id="r-kind-wrap">
+      <h2>If it turns out to be wrong</h2>
+      <p id="r-kind"></p>
+    </div>
+
+    <p><button class="btn" id="again" type="button">Check something else</button></p>
+  </section>
+
+  <footer class="small">
+    <p>This page does not decide what is true. It shows you what to look at and sends you to people who check things for a living.</p>
+    <p>Sources are chosen the same way whoever the claim suits: official statisticians, auditors, independent fact-checkers and university research units, each linked so you can read it yourself. If one looks wrong, follow the link and check.</p>
+    <p>Nothing you type leaves your phone or computer until you tap one of the search links. No accounts, no tracking, nothing saved.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+/* ---------- 1. Spotting patterns in the text ---------- */
+
+var FLAGS = [
+  { id: "share", w: 2, re: /share (this )?(before|now|with everyone|far and wide|widely)|before (it'?s|it is|it gets|they) (deleted|removed|taken down|banned)|copy and paste|don'?t (just )?share|make this go viral|pass (it|this) on|please (re)?share|forward (this|to (everyone|all))|tell everyone/gi,
+    say: "It pushes you to pass it on quickly. Things that are true don't usually need a deadline." },
+  { id: "secret", w: 2, re: /they don'?t want you to (know|see)|what (the )?(media|government|doctors|they|the bbc) (won'?t|aren'?t|isn'?t|will not) (tell(ing)?|show(ing)?) you|mainstream media|\bmsm\b|wake up|do your own research|the (real )?truth about|cover[- ]?up|nobody is talking about|not being reported|censored/gi,
+    say: "It says someone is hiding this from you. That is a way of making you trust the post instead of checking it." },
+  { id: "vague", w: 1, re: /a friend of a friend|my (mate|friend|cousin|neighbou?r|sister|brother)'?s? [a-z]+ (who )?(works|said|told)|someone who works (at|for|in)|a (doctor|nurse|police ?(man|woman|officer)|teacher|paramedic|soldier) (friend )?(told|said|confirmed)|sources say|experts (say|warn|agree)|scientists (say|warn|admit)|studies (show|prove)|research (shows|proves)|it'?s been (confirmed|reported|proven)|apparently|i heard|they say/gi,
+    say: "The source is vague. \u201cExperts\u201d or \u201ca nurse\u201d can't be looked up. Ask: which expert, and where did they say it?" },
+  { id: "certain", w: 1, re: /\b(100%|proof|proves|proven|undeniable|fact:|the facts?\b|always|never|every single|all of them|no one|nobody|everyone knows|guaranteed)\b/gi,
+    say: "It sounds completely certain. Real evidence usually comes with \u201cmostly\u201d, \u201cin this study\u201d or \u201cso far\u201d." },
+  { id: "stat", w: 0, re: /\d[\d,.]*\s?(%|per ?cent|percent|million|billion|bn\b|m\b|k\b)|\b(one|two|three|four|1|2|3|4) (in|out of) (\d+|three|four|five|six|ten)|\b(doubled?|tripled?|halved|soared|plummeted|record (high|low))\b/gi,
+    say: "It leans on a number. A number can be accurate and still mislead, depending on what it is compared with." },
+  { id: "quote", w: 0, re: /["\u201c][^"\u201d]{15,}["\u201d]/g,
+    say: "It quotes someone. Quotes get shortened, moved out of context, or made up." },
+  { id: "breaking", w: 1, re: /\bbreaking\b|just (in|happened|announced|confirmed)|happening (right )?now|this morning|tonight|as of today/gi,
+    say: "It says it is new. Old stories come round again with the date taken off." }
+];
+
+var TOPICS = [
+  { id: "scam", re: /free (gift|voucher|iphone|tickets?|hamper|air ?fryer)|giveaway|you('ve| have) (won|been selected)|claim (your|it|now)|gift ?card|bitcoin|crypto|invest(ment|ing)? (opportunity|scheme|platform)|get rich|guaranteed (return|profit|income)|bank details|click (the|this|on the) link|limited (time|stock)|hmrc|tax refund|parcel|redelivery|delivery fee|martin lewis|verify your account|account (has been|will be) (suspended|closed|locked)|energy (rebate|grant)|cost of living payment/i },
+  { id: "fbhoax", re: /i do not give (facebook|meta|instagram) (or [a-z ]+ )?permission|(facebook|meta|whatsapp) (will|is going to|are going to) (start )?charg|new (facebook|meta) (rule|algorithm|policy)|only (see|shows?) (posts from )?(the same )?(25|26|a few) (friends|people)|don'?t accept (a )?friend request from|my account (has been|was) (hacked|cloned)|hold your finger|bypass the (system|algorithm)/i },
+  { id: "appeal", re: /missing (child|girl|boy|teen|man|woman|dog|cat|person)|(lost|found) (this )?(dog|cat|puppy|child|little (boy|girl))|serial killer|kidnap|abduct|be (careful|vigilant)|warning to (all )?(parents|women|residents|dog owners)|hit[- ]and[- ]run|men in a (white )?van|zip ?ties?|needles? (in|on)/i },
+  { id: "health", re: /\bcures?\b|cured|miracle|detox|big pharma|vaccin|jab\b|cancer|doctors (hate|won'?t)|natural remedy|remedies|side effects?|\b5g\b|immune|autism|diabetes|dementia|covid|weight loss|supplement|paracetamol|ibuprofen|fluoride|seed oils?|blood pressure|causes? (cancer|autism|dementia)/i },
+  { id: "politics", re: /\b(labour|tory|tories|conservatives?|reform uk|lib ?dems?|greens?|snp|mps?|government|prime minister|chancellor|council|parliament|election|referendum|immigra\w+|migrants?|asylum|small boats|benefits|universal credit|pensions?|winter fuel|tax(es)?|brexit|\beu\b|president|woke|net zero|ulez|digital id)\b/i },
+  { id: "science", re: /climate|global warming|chemtrails?|flat earth|weather (control|manipulat|modif)|geoengineering|ice age|nasa|moon landing|evolution|asteroid|solar (storm|flare)/i },
+  { id: "celeb", re: /\b(has |have )?(died|passed away|dead at|rip\b|arrested|cancelled|sacked|net worth)\b/i },
+  { id: "media", re: /\b(photo|picture|pic|video|footage|image|screenshot|clip|cctv)\b/i }
+];
+
+var STOP = ("a an and are as at be been but by can could did do does for from had has have he her his how i if in into is it its just me my no not of on or our she so than that the their them then there these they this to up us was we were what when where which who why will with would you your about after all also am any because before being both each few more most other over same some such too very s t don should now im ive").split(" ");
+
+function findMarks(text) {
+  var hits = [], soft = [], found = {};
+  FLAGS.forEach(function (f) {
+    f.re.lastIndex = 0;
+    var m;
+    while ((m = f.re.exec(text)) !== null) {
+      if (!m[0]) { f.re.lastIndex++; continue; }
+      hits.push([m.index, m.index + m[0].length]);
+      if (f.id !== "stat" && f.id !== "quote") soft.push([m.index, m.index + m[0].length]);
+      found[f.id] = true;
+    }
+  });
+  // shouting: runs of capitals, or stacked punctuation
+  var caps = text.match(/\b[A-Z]{4,}\b/g) || [];
+  var shoutRe = /\b[A-Z]{4,}(?:\s+[A-Z]{2,})+\b|[!?]{3,}/g, s;
+  while ((s = shoutRe.exec(text)) !== null) hits.push([s.index, s.index + s[0].length]);
+  if (caps.length >= 3 || /[!?]{3,}/.test(text)) found.shout = true;
+  return { hits: hits, soft: soft, found: found };
+}
+
+function findTopics(text) {
+  var t = {};
+  TOPICS.forEach(function (x) { if (x.re.test(text)) t[x.id] = true; });
+  return t;
+}
+
+function findLinks(text) {
+  var out = [], re = /https?:\/\/[^\s<>"')]+/gi, m;
+  while ((m = re.exec(text)) !== null) {
+    try { out.push(new URL(m[0]).hostname.replace(/^www\./, "")); } catch (e) {}
+  }
+  return out.filter(function (v, i) { return out.indexOf(v) === i; });
+}
+
+function looksLikeQuestion(text) {
+  var t = text.trim();
+  return t.length < 220 && (/\?\s*$/.test(t) || /^(is|are|was|were|does|do|did|can|could|will|would|has|have|should|why|how|what|who|when|where)\b/i.test(t));
+}
+
+var JUNK = /^(share|please|everyone|people|know|want|told|said|says|like|get|got|one|going|think|really|thing|things|need|make|look|true|real|fact|urgent|breaking|warning|congratulations|friend|script|alert|won|tell|delete|hiding|claim|selected)$/;
+
+function keyTerms(text, hits) {
+  var chars = text.split("");
+  (hits || []).forEach(function (h) { for (var i = h[0]; i < h[1]; i++) chars[i] = " "; });
+  var clean = chars.join("").replace(/https?:\/\/\S+/g, " ").replace(/<[^>]*>/g, " ").replace(/[\u2018\u2019]/g, "'");
+  var words = clean.match(/\u00a3?[A-Za-z0-9][A-Za-z0-9'%,.-]*[A-Za-z0-9%]|[A-Za-z0-9]/g) || [];
+  var content = words.filter(function (w) {
+    var k = w.toLowerCase().replace(/'s?$/, "");
+    return STOP.indexOf(k) < 0 && !JUNK.test(k);
+  });
+  if (!content.length) content = words;
+  if (content.length <= 8) return content.join(" ");
+  var scored = {}, order = [];
+  var firstWords = {};
+  clean.split(/[.!?\n]+/).forEach(function (s) { var f = s.trim().split(/\s+/)[0]; if (f) firstWords[f] = true; });
+  content.forEach(function (w, i) {
+    var k = w.toLowerCase();
+    var sc = 1;
+    if (/^[A-Z][a-z]/.test(w) && !firstWords[w]) sc += 3;      // a name, probably
+    if (/^[A-Z]{2,}$/.test(w) && w.length <= 5) sc += 2;       // NHS, HMRC
+    if (/\d/.test(w)) sc += 2;
+    if (w.length > 6) sc += 1;
+    if (!(k in scored)) { scored[k] = { w: w, sc: 0, i: i }; order.push(k); }
+    scored[k].sc += sc;
+  });
+  return order.map(function (k) { return scored[k]; })
+    .sort(function (a, b) { return b.sc - a.sc || a.i - b.i; }).slice(0, 7)
+    .sort(function (a, b) { return a.i - b.i; })
+    .map(function (x) { return x.w; }).join(" ");
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function highlight(text, hits) {
+  hits = hits.slice().sort(function (a, b) { return a[0] - b[0]; });
+  var merged = [];
+  hits.forEach(function (h) {
+    var last = merged[merged.length - 1];
+    if (last && h[0] <= last[1]) last[1] = Math.max(last[1], h[1]); else merged.push([h[0], h[1]]);
+  });
+  var out = "", pos = 0;
+  merged.forEach(function (h) {
+    out += esc(text.slice(pos, h[0])) + "<mark>" + esc(text.slice(h[0], h[1])) + "</mark>";
+    pos = h[1];
+  });
+  return out + esc(text.slice(pos));
+}
+
+/* ---------- 1b. Common worries: what's fair, what's stretched, and where the evidence is ---------- */
+/* Every figure has a source link. Checked December 2026. Update CHECKED when you revise them. */
+
+var CHECKED = "December 2026";
+
+var BRIEFS = [
+  { id: "migrant-crime", title: "Migrants and crime",
+    re: /foreign (criminals?|nationals?|offenders?)|migrant crime|(migrants?|asylum seekers?|immigrants?|refugees?|illegals?)[^.!?]{0,80}(crimes?|rape[ds]?|attack|stabb|assault|prison|murder)|(crimes?|rape[ds]?|attack|stabb|assault|murder)[^.!?]{0,80}(migrants?|asylum|immigrants?|refugees?|illegals?)/i,
+    fair: [
+      "Official figures show foreign nationals make up a bigger share of convictions for some offences than their share of the population. That is in the government's own data. It is not a myth, and people who point to it are not making it up.",
+      "Every case has a real victim. Wanting offenders removed from the country is an ordinary view." ],
+    stretched: [
+      "The data can't yet give reliable crime <i>rates</i>. Nobody has an up-to-date count of how many foreign nationals live here, and nationality in police records isn't checked. Oxford's Migration Observatory says a precise comparison isn't possible.",
+      "The figures differ a great deal between nationalities. Treating \u201cmigrants\u201d as one group hides that.",
+      "Young men commit most crime in every country, and recent arrivals are more often young men. A fair comparison allows for age and sex.",
+      "Posts that name a suspect as a migrant before the police have said anything are often wrong. After the Southport attack in 2024, a false name and a false small-boat story spread within hours." ],
+    sources: [
+      ["Migration Observatory: conviction rates and prison population", "https://migrationobservatory.ox.ac.uk/resources/commentaries/migrant-convictions-and-prison-population/"],
+      ["Ministry of Justice: conviction data by nationality, and its limits", "https://www.gov.uk/government/news/conviction-data-by-nationality-fact-sheet"],
+      ["Full Fact: a worked example of a claim that went too far", "https://fullfact.org/immigration/conservative-small-boat-crime-analysis/"] ] },
+
+  { id: "grooming", title: "Grooming gangs",
+    re: /grooming gangs?|rape gangs?|rotherham|rochdale|telford|pakistani (men|gangs?|heritage)|child sexual exploitation/i,
+    fair: [
+      "This happened, in many towns, over many years. Girls were failed by police and councils who didn't believe them or looked away.",
+      "The 2025 national audit by Baroness Casey looked closely at three police force areas and found men of Asian ethnicity were over-represented among suspects. It also found that officials had often avoided the subject of ethnicity altogether. People who said so were right about that." ],
+    stretched: [
+      "The same audit said the national data is too poor to give an ethnic profile of offenders across the whole country. Posts quoting exact national percentages go further than the evidence does.",
+      "\u201cNothing is being done\u201d is out of date. A national inquiry and a national police operation are now running.",
+      "The audit describes gang-based exploitation as a small part of child sexual abuse overall, while warning it is under-reported. Most abuse of children is by someone they already know." ],
+    sources: [
+      ["The Casey audit, in full (Home Office)", "https://www.gov.uk/government/publications/national-audit-on-group-based-child-sexual-exploitation-and-abuse"],
+      ["A short briefing on what the audit found (ADCS)", "https://www.adcs.org.uk/wp-content/uploads/2025/06/ADCS-briefing-on-Casey-CSE-Audit-FINAL.pdf"] ] },
+
+  { id: "asylum", title: "Asylum seekers, hotels and what they get",
+    re: /asylum|small boats?|channel crossings?|illegals?\b|refugees?|migrant hotels?|free (phones?|iphones?|houses?|cars?)|(4|four)[- ]star hotels?/i,
+    fair: [
+      "The asylum system is expensive: about \u00a34.8 billion in 2024/25. Hotels are the costliest part, at roughly \u00a3144 a person a night against about \u00a323 in ordinary housing.",
+      "Hotels were often opened with little warning to the people living nearby. Being annoyed about that is reasonable, whatever you think about asylum." ],
+    stretched: [
+      "People waiting on an asylum claim can't claim ordinary benefits and mostly aren't allowed to work. The support is \u00a349.18 a week, or \u00a39.95 a week where meals are provided.",
+      "The hotel money goes to the companies running the hotels, not to the people staying in them.",
+      "Claims about free phones, cars and spending money have been checked many times. See the Full Fact link." ],
+    sources: [
+      ["GOV.UK: what asylum support you get", "https://www.gov.uk/asylum-support/what-youll-get"],
+      ["Full Fact: what support do asylum seekers get?", "https://fullfact.org/immigration/asylum-seeker-support-faqs/"],
+      ["Migration Observatory: asylum in the UK, including costs", "https://migrationobservatory.ox.ac.uk/resources/briefings/asylum-in-the-uk/"] ] },
+
+  { id: "migration", title: "Immigration numbers",
+    re: /immigra|net migration|migrants?\b|open borders?|mass migration|population (growth|replacement)|great replacement/i,
+    fair: [
+      "Net migration reached a record 944,000 in the year to March 2023. That was far more than any government had promised, and it added pressure on housing and services in some places.",
+      "Wanting lower numbers, or more say over them, is an ordinary political view. It doesn't need defending." ],
+    stretched: [
+      "It is often described as still rising. The official estimate for the year to June 2026 was 77,000, the lowest since 1997 apart from the pandemic.",
+      "Small boats get most of the attention and are a small part of the total. About 38,000 people were detected arriving by irregular routes in the year to June 2026. About 738,000 people arrived to stay long-term overall.",
+      "Posts mix up three different numbers: people arriving, people arriving minus people leaving, and people claiming asylum. Check which one is being quoted.",
+      "The other way round, \u201cmigration has no costs\u201d isn't what the research says either. The effects depend on who comes and where they settle." ],
+    sources: [
+      ["Office for National Statistics: latest migration estimates", "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/internationalmigration"],
+      ["Full Fact: how many migrants come to the UK?", "https://fullfact.org/immigration/net-migration-to-the-uk/"],
+      ["Migration Observatory (University of Oxford)", "https://migrationobservatory.ox.ac.uk/"] ] },
+
+  { id: "crime", title: "Is crime getting worse?",
+    re: /crime (is|has|rates?|wave|figures)|lawless|knife crime|shoplift|not safe|burglar|police (don'?t|won'?t|no longer|do nothing)/i,
+    fair: [
+      "Some crime has gone up. Shoplifting rose sharply and police now record over half a million offences a year. Fraud is one of the crimes you are most likely to suffer.",
+      "If your high street feels worse, that can be true where you live even when the national figure is flat." ],
+    stretched: [
+      "The Crime Survey, which asks people directly and has run since the 1980s, shows theft, criminal damage and violence have fallen a long way since the mid-1990s.",
+      "Police figures can rise because recording got better, not because there was more crime. The statisticians say so themselves.",
+      "The other way round, \u201ccrime is falling\u201d as a blanket answer skips the kinds that rose." ],
+    sources: [
+      ["Office for National Statistics: crime in England and Wales, latest", "https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/bulletins/crimeinenglandandwales/latest"] ] },
+
+  { id: "vaccines", title: "Vaccines",
+    re: /vaccin|\bjabs?\b|\bmmr\b|autism|mrna|myocarditis|died suddenly|big pharma/i,
+    fair: [
+      "Vaccines have side effects. Most are mild. A few are serious and rare. The AstraZeneca Covid vaccine was linked to rare blood clots and its use was restricted. The mRNA Covid vaccines carry a small risk of heart inflammation, mostly in young men. Regulators said all this publicly.",
+      "Drug companies have behaved badly before. Asking questions is sensible." ],
+    stretched: [
+      "MMR and autism: studies following millions of children found no link. The 1998 paper that started the scare was withdrawn and its author was struck off.",
+      "Yellow Card numbers are reports of something happening after a vaccine. They are not confirmed causes. The scheme says so on its front page.",
+      "\u201cDied suddenly\u201d posts rarely come with any medical evidence about the cause." ],
+    sources: [
+      ["NHS: vaccinations", "https://www.nhs.uk/vaccinations/"],
+      ["MHRA Yellow Card scheme", "https://yellowcard.mhra.gov.uk/"],
+      ["Vaccine Knowledge (University of Oxford)", "https://vaccineknowledge.ox.ac.uk/"] ] },
+
+  { id: "netzero", title: "Climate and net zero",
+    re: /net[- ]zero|climate|global warming|heat pumps?|green lev|energy bills?|wind (farms?|turbines?)|solar farms?|electric (cars?|vehicles?)/i,
+    fair: [
+      "The upfront costs are real. Heat pumps, electric cars and insulation cost money now for savings later, and that lands harder on some households than others.",
+      "Green policy costs do sit on electricity bills. The government's own climate advisers say they should be taken off.",
+      "Some economists dispute the official cost estimates. That is a real argument, not a fringe one." ],
+    stretched: [
+      "\u201cNet zero will bankrupt us.\u201d The Climate Change Committee puts the net cost at around \u00a34 billion a year on average to 2050. In 2025 the Office for Budget Responsibility found the cost lower than it had thought, and the cost of unchecked warming higher.",
+      "\u201cThe climate has always changed.\u201d True, and beside the point. The warming now is fast and caused by people. That is the settled finding of the world's climate scientists.",
+      "The other way round, \u201cit pays for itself and nobody loses\u201d skips the question of who pays first." ],
+    sources: [
+      ["Office for Budget Responsibility: fiscal risks report, July 2025", "https://obr.uk/frs/fiscal-risks-and-sustainability-july-2025/"],
+      ["Climate Change Committee", "https://www.theccc.org.uk/"],
+      ["Carbon Brief: the CCC's cost-benefit analysis explained", "https://www.carbonbrief.org/ccc-net-zero-will-protect-uk-from-fossil-fuel-price-shocks/"],
+      ["IPCC: the science, summarised", "https://www.ipcc.ch/report/ar6/syr/"] ] },
+
+  { id: "control", title: "Digital ID, 15-minute cities and cash",
+    re: /digital id|brit ?card|15[- ]minute cit|fifteen[- ]minute cit|\bulez\b|cashless|ban(ning)? cash|\bcbdc\b|digital pound|social credit|low[- ]traffic|\bltns?\b/i,
+    fair: [
+      "Privacy is worth caring about. Government databases have leaked before, and schemes do tend to grow beyond their first purpose.",
+      "A UK digital ID was announced in 2025. Public objection was strong enough that the compulsory part was dropped in January 2026 and the scheme was later abandoned. Objecting worked.",
+      "Traffic schemes such as ULEZ and low-traffic neighbourhoods do cost drivers money, and some were brought in with poor consultation." ],
+    stretched: [
+      "A \u201c15-minute city\u201d is a planning idea: shops, school and a GP within a short walk. No UK scheme stops anyone leaving their area. Some charge or fine you for driving down certain roads.",
+      "Cash use has fallen, but there is no plan to abolish it. Banks are now required by law to keep cash available.",
+      "Posts describing a single plan to track and control people join together things that are separate, and some that no longer exist." ],
+    sources: [
+      ["Full Fact: what happened to digital ID", "https://fullfact.org/government-tracker/digital-id/"],
+      ["Financial Conduct Authority: access to cash rules", "https://www.fca.org.uk/firms/access-cash"] ] },
+
+  { id: "benefits", title: "Benefit fraud",
+    re: /benefits? (cheats?|scroung|fraud|claimants?)|scroungers?|on benefits|universal credit|\bpip\b|motability|welfare (bill|state)|dole/i,
+    fair: [
+      "Benefit fraud is real and it costs billions. The government's own estimate is that about 3.2% of benefit spending was overpaid in 2025/26, and about 2.2% was fraud. Auditors have refused to sign off the accounts cleanly because of it." ],
+    stretched: [
+      "That also means about 97p in every pound goes to the right person.",
+      "The department gets it wrong in the other direction too, underpaying people by more than a billion pounds a year through its own mistakes.",
+      "One outrageous case in a newspaper tells you nothing about how common it is.",
+      "The other way round, \u201cfraud is negligible\u201d doesn't fit the figures either." ],
+    sources: [
+      ["Department for Work and Pensions: fraud and error statistics", "https://www.gov.uk/government/statistics/fraud-and-error-in-the-benefit-system-financial-year-ending-fye-2026-estimates"],
+      ["National Audit Office: tackling benefit overpayments", "https://www.nao.org.uk/reports/tackling-benefit-overpayments-due-to-fraud-and-error/"] ] }
+];
+
+function matchBriefs(text) {
+  return BRIEFS.filter(function (b) { return b.re.test(text); }).slice(0, 2);
+}
+
+function briefHtml(b, withTitle) {
+  var li = function (x) { return "<li>" + x + "</li>"; };
+  return '<div class="brief">' + (withTitle ? "<h3>" + esc(b.title) + "</h3>" : "") +
+    '<p class="tag fair">The fair part</p><ul class="plain">' + b.fair.map(li).join("") + "</ul>" +
+    '<p class="tag">Where it gets stretched</p><ul class="plain">' + b.stretched.map(li).join("") + "</ul>" +
+    '<p class="tag">See for yourself</p><ul class="src">' + b.sources.map(function (s) {
+      return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + "</a></li>"; }).join("") + "</ul>" +
+    '<p class="small">Figures checked ' + CHECKED + ". They go out of date. The links go to the people who publish them.</p></div>";
+}
+
+/* ---------- 2. The questions ---------- */
+
+var QUESTIONS = [
+  { id: "where", title: "Where did you come across it?", opts: [
+      ["social", "Facebook or other social media"],
+      ["chat", "WhatsApp, text or email"],
+      ["news", "A news site, paper, TV or radio"],
+      ["person", "Someone told me"],
+      ["wonder", "Nowhere. I'm just wondering"]] },
+  { id: "who", title: "Who is it from, originally?", help: "Not who shared it. Who wrote it or made it first.",
+    skip: function (a) { return a.where === "wonder"; }, opts: [
+      ["known", "Someone I know, in their own words"],
+      ["reshare", "Someone I know passed it on from elsewhere"],
+      ["stranger", "A page, group or account I don't know"],
+      ["outlet", "A news outlet or organisation I've heard of"],
+      ["unknown", "I can't tell"]] },
+  { id: "source", title: "Does it say where the information comes from?",
+    skip: function (a) { return a.where === "wonder"; }, opts: [
+      ["named", "Yes. A link or a name I could look up"],
+      ["vague", "Sort of. \u201cExperts\u201d, \u201ca study\u201d, \u201ca friend who works there\u201d"],
+      ["none", "No"]] },
+  { id: "media", title: "Is there a photo or video with it?",
+    skip: function (a) { return a.where === "wonder" || a.where === "person"; }, opts: [
+      ["photo", "A photo"],
+      ["video", "A video"],
+      ["shot", "A screenshot of something else"],
+      ["no", "No, just words"]] },
+  { id: "ask", title: "What does it want you to do?",
+    skip: function (a) { return a.where === "wonder"; }, opts: [
+      ["nothing", "Nothing in particular"],
+      ["share", "Share it or pass it on"],
+      ["click", "Click a link"],
+      ["pay", "Pay, sign up, or give my details"],
+      ["blame", "Be angry at, or afraid of, some group of people"]] },
+  { id: "feel", title: "What was your first reaction?", help: "Be honest. This one matters more than it looks.", opts: [
+      ["angry", "Angry"],
+      ["scared", "Worried or scared"],
+      ["knewit", "\u201cI knew it!\u201d"],
+      ["hope", "Hopeful or excited"],
+      ["flat", "Not much. Curious"]] },
+  { id: "why", title: "What will you do with the answer?", opts: [
+      ["curious", "Nothing. I'm curious"],
+      ["share", "Decide whether to share it"],
+      ["decide", "Make a decision about health, money or safety"],
+      ["argue", "Settle a disagreement"]] }
+];
+
+/* ---------- 3. Working out what to say ---------- */
+
+function build(text, a) {
+  var marks = findMarks(text), topics = findTopics(text), links = findLinks(text);
+  var f = marks.found, isQ = looksLikeQuestion(text);
+  var flags = [], nuance = [], steps = [], score = 0;
+
+  FLAGS.forEach(function (x) { if (f[x.id]) { flags.push(x.say); score += x.w; } });
+  if (f.shout) { flags.push("It shouts. Capital letters and rows of exclamation marks are there to rush you."); score += 1; }
+  if (links.length) flags.push("It links to <b>" + links.map(esc).join("</b>, <b>") + "</b>. Read that address letter by letter. Is it the real organisation, or something made to look like it?");
+
+  var scam = topics.scam || a.ask === "pay" || (a.ask === "click" && (a.who === "stranger" || a.who === "unknown" || a.where === "chat"));
+  if (a.ask === "pay") score += 4;
+  if (a.ask === "click") score += 2;
+  if (a.ask === "share") score += 1;
+  if (a.ask === "blame") score += 2;
+  if (a.source === "none") score += 2;
+  if (a.source === "vague") score += 1;
+  if (a.who === "stranger" || a.who === "unknown") score += 1;
+  if (a.who === "reshare") score += 1;
+  if (a.feel === "angry" || a.feel === "scared" || a.feel === "knewit" || a.feel === "hope") score += 1;
+  if (topics.fbhoax) score += 3;
+  if (topics.scam) score += 2;
+
+  /* Nuance: how this sort of claim usually goes wrong */
+  if (f.stat) nuance.push("<b>The number.</b> Ask three things. Compared with what? Over what period? Who counted, and how? \u201cDoubled\u201d can mean two cases became four.");
+  if (f.quote) nuance.push("<b>The quote.</b> Find the whole thing, with what came before and after. Search a short stretch of it inside quotation marks.");
+  if (topics.health) nuance.push("<b>Health claims.</b> One study is not the answer. Was it in people, or mice, or a dish? How many people? Something can be linked to an illness without causing it. And the dose matters.");
+  if (topics.politics) nuance.push("<b>Politics.</b> Each side picks the facts that suit it. The figure may be right and the story still lopsided. Read how someone on the other side describes the same thing, then look for the dull official source underneath.");
+  if (topics.science) nuance.push("<b>Science.</b> Look for what most people who study it think, not the one who disagrees. A lone voice is sometimes right, but rarely, and not usually on Facebook first.");
+  if (topics.appeal) nuance.push("<b>Appeals and warnings.</b> Many are real but old, or from another country. Some are bait: once shared widely, the post gets edited into an advert or a scam. Check the place, the date, and whether the local police have said anything.");
+  if (topics.celeb) nuance.push("<b>News about a person.</b> If someone well known had died or been arrested, every major outlet would have it within the hour. One page saying so is not enough.");
+  if (topics.fbhoax) nuance.push("<b>This looks like a chain post.</b> Posting a paragraph of words does not change what Facebook or anyone else can do with your account. These come round every year.");
+  if (a.media === "photo" || a.media === "video" || (topics.media && !a.media)) nuance.push("<b>The picture.</b> The usual trick is a real photo with the wrong story attached: another year, another country. Pictures can also be made by AI now. Look at hands, text on signs, and anything too perfect.");
+  if (a.media === "shot") nuance.push("<b>The screenshot.</b> Screenshots are easy to fake and easy to crop. Find the original post or article. If you can't, treat it as unproven.");
+  if (a.who === "reshare") nuance.push("<b>Trusting the sharer.</b> You trust the person who passed it on. They probably didn't check it either. The question is who wrote it.");
+  if (a.who === "outlet") nuance.push("<b>Headline against story.</b> Headlines are written to be clicked. Read past the first three paragraphs. The careful bit is usually lower down.");
+  if (a.feel === "knewit") nuance.push("<b>\u201cI knew it.\u201d</b> We all check harder when we dislike a claim than when we like it. This is the kind to check twice.");
+  if (a.feel === "angry" || a.feel === "scared") nuance.push("<b>The feeling.</b> Posts travel furthest when they make people angry or afraid, so that is what gets written. The feeling is real. It isn't evidence.");
+  if (a.feel === "hope" && !scam) nuance.push("<b>Good news.</b> Hopeful claims get checked least. If it sounds too good, look for the catch before you rely on it.");
+  if (a.ask === "blame") nuance.push("<b>The villain.</b> When a post points at a whole group of people, look for what it leaves out. Real problems tend to have more than one cause.");
+  if (isQ && !nuance.length) nuance.push("<b>Yes-or-no questions.</b> A lot of them have the honest answer \u201cpartly\u201d or \u201cit depends\u201d. Look for the answer that tells you what it depends on.");
+  if (!nuance.length) nuance.push("<b>True, false, or in between.</b> Most claims that get passed around have something real in them, stretched. The job is to find which part is solid and which part was added.");
+  nuance.push("<b>Not finding it isn't proof.</b> If no fact-checker has covered it, that doesn't make it true or false. It means nobody has checked yet.");
+
+  /* Steps */
+  if (scam) {
+    steps.push("<b>Don't click, pay, or type in any details.</b> Not from this message.");
+    steps.push("<b>Go the long way round.</b> If it claims to be from a bank, a shop, HMRC or a delivery firm, open their own app or type their real address yourself. If the offer is real, it will be there too.");
+    steps.push("<b>Ask someone in the family</b> before doing anything. Scams depend on you acting alone and fast.");
+    steps.push("<b>Report it.</b> Forward dodgy texts to 7726 and dodgy emails to report@phishing.gov.uk. If money or details have already gone, ring your bank now using the number on your card, then tell Report Fraud on 0300 123 2040.");
+  } else {
+    if (a.why === "share" || a.ask === "share") steps.push("<b>Hold off sharing</b> until you've done the next step. It will still be there in ten minutes.");
+    steps.push("<b>See if it has already been checked.</b> Use the first two links below. This takes one minute and often settles it.");
+    if (a.source === "named") steps.push("<b>Follow the source it gives.</b> Open it and see if it says what the post says it says. Often it says something smaller.");
+    else if (a.where !== "wonder") steps.push("<b>Find where it started.</b> Search a distinctive sentence from it in quotation marks. See who said it first and when.");
+    if (a.media === "photo" || a.media === "shot") steps.push("<b>Search the picture.</b> Press and hold the image, save it, then use Google Lens or TinEye below to find where it first appeared.");
+    if (a.media === "video") steps.push("<b>Check the video.</b> Pause it, take a screenshot of a clear moment, and run that through Google Lens below. Look for the date and place of the original.");
+    if (f.breaking || topics.celeb || topics.appeal) steps.push("<b>Check the date.</b> Use the news search below and look at when the story was first reported.");
+    if (topics.health) steps.push("<b>Look at the NHS page</b> on it. For anything about your own treatment or medicines, ask your GP or pharmacist. Don't change what you take because of a post.");
+    if (a.why === "decide" && !topics.health) steps.push("<b>Because you're deciding something real,</b> don't lean on one source. Get two that don't quote each other, and ask someone who knows the subject.");
+    steps.push("<b>Read one source that disagrees.</b> Then ask which parts both sides accept. That part is probably true.");
+  }
+
+  /* Headline */
+  var head, sub, tone = "";
+  if (scam) {
+    head = "Stop. Treat this as a scam until shown otherwise.";
+    sub = "It asks for a click, money or details. Real offers survive being checked. Scams need you to hurry.";
+    tone = "stop";
+  } else if (topics.fbhoax) {
+    head = "This has the shape of a chain post.";
+    sub = "No need to pass it on. Here is how to make sure.";
+  } else if (a.where === "wonder" || (isQ && score <= 1)) {
+    head = "Good question. Here's how to get a proper answer.";
+    sub = "Nothing alarming about it. The trick is finding sources that show their working.";
+    tone = "calm";
+  } else if (score >= 6) {
+    head = "Don't share this yet.";
+    sub = "Several things here are common in posts that turn out to be wrong or stretched. That doesn't make it false. It makes it worth five minutes.";
+  } else if (score >= 3) {
+    head = "Worth checking before you rely on it.";
+    sub = "A few things to look at. It may well have some truth in it. The question is how much.";
+  } else {
+    head = "Nothing jumps out. Check anyway if it matters.";
+    sub = "It doesn't look like the usual rubbish. That isn't the same as true.";
+    tone = "calm";
+  }
+
+  /* Kind words */
+  var kind = "";
+  if (a.where === "wonder") kind = "";
+  else if (a.who === "known" || a.who === "reshare" || a.where === "person" || a.where === "chat")
+    kind = "Tell the person privately, not in the comments. Something like: \u201cI looked into that one and it's not quite right. Here's what I found.\u201d Send the link. Nobody enjoys being corrected in front of an audience, and most people shared it because they cared.";
+  else kind = "You don't have to do anything. Not sharing it is enough. If a friend has shared it, a quiet message with a link works better than a public reply.";
+  if (a.why === "argue") kind += (kind ? " " : "") + "And if this is about settling a disagreement: go in ready to be the one who's wrong. If you each turn out to be half right, say so.";
+
+  return { head: head, sub: sub, tone: tone, flags: flags, nuance: nuance, steps: steps, kind: kind,
+           html: highlight(text, marks.hits), hasMarks: marks.hits.length > 0,
+           topics: topics, scam: scam, terms: keyTerms(text, marks.soft) };
+}
+
+function linkList(terms, r, a) {
+  var q = encodeURIComponent(terms.trim());
+  var g = function (extra) { return "https://www.google.com/search?q=" + encodeURIComponent(terms.trim() + " " + extra); };
+  var L = [];
+  if (r.scam) {
+    L.push(["Which? scam alerts", "Has this scam been reported already?", g("scam site:which.co.uk")]);
+    L.push(["Search it with the word \u201cscam\u201d", "Often the quickest way to find other people who got the same message", g("scam")]);
+    L.push(["Report Fraud", "The police service for reporting fraud in England, Wales and Northern Ireland", "https://www.reportfraud.police.uk/"]);
+  }
+  L.push(["Full Fact", "UK fact-checking charity. Start here for UK claims", "https://fullfact.org/search/?q=" + q]);
+  L.push(["Google Fact Check", "Searches fact-checkers around the world in one go", "https://toolbox.google.com/factcheck/explorer/search/" + q + ";hl=en"]);
+  L.push(["BBC", "Includes BBC Verify. Good for news and viral stories", "https://www.bbc.co.uk/search?q=" + q]);
+  L.push(["Snopes", "Long-running checker. Good for chain posts, rumours and viral pictures", g("site:snopes.com")]);
+  L.push(["News search", "See who else is reporting it, and when it first appeared", "https://www.google.com/search?tbm=nws&q=" + q]);
+  if (r.topics.health) L.push(["NHS", "What the health service says about it", "https://www.nhs.uk/search/results?q=" + q]);
+  if (r.topics.politics) L.push(["Office for National Statistics", "The official figures, if the claim uses UK numbers", g("site:ons.gov.uk")]);
+  if (r.topics.politics) L.push(["House of Commons Library", "Plain, neutral briefings on what a law or policy does", g("site:commonslibrary.parliament.uk")]);
+  if (r.topics.science) L.push(["Science Media Centre", "What working scientists said about a story in the news", g("site:sciencemediacentre.org")]);
+  if (a.media === "photo" || a.media === "video" || a.media === "shot" || r.topics.media) {
+    L.push(["Google Lens", "Upload the picture to find where else it appears", "https://lens.google.com/"]);
+    L.push(["TinEye", "Finds the oldest copy of a picture", "https://tineye.com/"]);
+  }
+  L.push(["Wikipedia", "For background. Scroll to the references at the bottom", "https://en.wikipedia.org/w/index.php?search=" + q]);
+  return L;
+}
+
+function aiPrompt(text, a) {
+  var ctx = [];
+  var W = { social: "on social media", chat: "in a message", news: "in the news", person: "from someone I know" };
+  if (W[a.where]) ctx.push("I came across this " + W[a.where] + ".");
+  if (a.source === "none") ctx.push("It gives no source.");
+  if (a.source === "vague") ctx.push("Its source is vague.");
+  if (a.media && a.media !== "no") ctx.push("It came with a " + (a.media === "shot" ? "screenshot" : a.media) + ", which I can't show you here.");
+  if (a.why === "decide") ctx.push("I may make a real decision based on this, so be careful.");
+  return "Please help me check this. I'm in the UK.\n\n" +
+    "Search for current, reliable sources. Then tell me:\n" +
+    "1. What exactly is being claimed.\n" +
+    "2. Which parts are well supported, which are wrong, and which are unproven or disputed.\n" +
+    "3. What context is missing that changes how it should be read.\n" +
+    "4. How confident you are, and what would change your mind.\n\n" +
+    "Link every source. Don't give me a one-word verdict. If people who know the subject disagree, show me both sides fairly.\n\n" +
+    (ctx.length ? ctx.join(" ") + "\n\n" : "") +
+    "Here it is:\n\"\"\"\n" + text.trim() + "\n\"\"\"";
+}
+
+/* ---------- 4. Running the page ---------- */
+
+if (typeof document !== "undefined") (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var text = "", answers = {}, path = [], qi = 0, result = null;
+
+  var EXAMPLES = [
+    "Is it true that we only use 10% of our brains?",
+    "URGENT!!! Share before they delete this. A nurse friend told me hospitals are HIDING the real figures. Cases have doubled. The mainstream media won't tell you. Wake up!",
+    "Congratulations! You have been selected for a free \u00a3250 supermarket voucher. Claim now, limited stock: http://tesc0-rewards.example.com"
+  ];
+  EXAMPLES.forEach(function (e) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = e.length > 70 ? e.slice(0, 68) + "\u2026" : e;
+    b.addEventListener("click", function () { $("claim").value = e; $("go").disabled = false; $("claim").focus(); });
+    $("examples").appendChild(b);
+  });
+
+  BRIEFS.forEach(function (b) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = b.title;
+    btn.addEventListener("click", function () {
+      $("b-title").textContent = b.title;
+      $("b-body").innerHTML = briefHtml(b, false);
+      show("s-brief", $("b-title"));
+    });
+    $("worries").appendChild(btn);
+  });
+  $("b-back").addEventListener("click", function () { show("s-start", $("claim")); });
+
+  function show(id, focusEl) {
+    ["s-start", "s-ask", "s-result", "s-brief"].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+    if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  function nextIndex(from, dir) {
+    var i = from;
+    while (i >= 0 && i < QUESTIONS.length) {
+      if (!QUESTIONS[i].skip || !QUESTIONS[i].skip(answers)) return i;
+      i += dir;
+    }
+    return i;
+  }
+
+  function ask() {
+    var q = QUESTIONS[qi];
+    $("q-step").textContent = "Question " + (path.length + 1);
+    $("q-title").textContent = q.title;
+    $("q-help").textContent = q.help || "";
+    $("q-help").hidden = !q.help;
+    var box = $("q-opts"); box.innerHTML = "";
+    q.opts.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = o[1];
+      b.addEventListener("click", function () {
+        answers[q.id] = o[0];
+        path.push(qi);
+        var n = nextIndex(qi + 1, 1);
+        if (n >= QUESTIONS.length) finish(); else { qi = n; ask(); }
+      });
+      box.appendChild(b);
+    });
+    show("s-ask", $("q-title"));
+  }
+
+  function fill(listId, items) {
+    $(listId).innerHTML = items.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+  }
+
+  function drawLinks() {
+    var terms = $("r-terms").value;
+    $("r-links").innerHTML = linkList(terms, result, answers).map(function (l) {
+      return '<a href="' + esc(l[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(l[0]) + "</b><span>" + esc(l[1]) + "</span></a>";
+    }).join("");
+  }
+
+  function finish() {
+    result = build(text, answers);
+    $("r-verdict").className = "verdict " + result.tone;
+    $("r-head").textContent = result.head;
+    $("r-sub").textContent = result.sub;
+    $("r-flags-wrap").hidden = result.flags.length === 0;
+    $("r-clip").innerHTML = result.html;
+    $("r-clip").hidden = !result.hasMarks;
+    fill("r-flags", result.flags);
+    var briefs = matchBriefs(text);
+    $("r-brief-wrap").hidden = briefs.length === 0;
+    $("r-briefs").innerHTML = briefs.map(function (b) { return briefHtml(b, true); }).join("");
+    fill("r-nuance", result.nuance);
+    fill("r-steps", result.steps);
+    $("r-terms").value = result.terms;
+    drawLinks();
+    $("r-prompt").textContent = aiPrompt(text, answers);
+    $("r-kind-wrap").hidden = !result.kind;
+    $("r-kind").textContent = result.kind;
+    $("r-copy").textContent = "Copy the prompt";
+    show("s-result", $("r-head"));
+  }
+
+  function reset() {
+    text = ""; answers = {}; path = []; qi = 0; result = null;
+    $("claim").value = ""; $("go").disabled = true;
+    show("s-start", $("claim"));
+  }
+
+  $("claim").addEventListener("input", function () { $("go").disabled = $("claim").value.trim().length < 3; });
+  $("go").addEventListener("click", function () {
+    text = $("claim").value.trim().slice(0, 6000);
+    answers = {}; path = []; qi = 0; ask();
+  });
+  $("q-back").addEventListener("click", function () {
+    if (!path.length) { show("s-start", $("claim")); return; }
+    qi = path.pop(); delete answers[QUESTIONS[qi].id]; ask();
+  });
+  $("r-terms").addEventListener("input", drawLinks);
+  $("r-copy").addEventListener("click", function () {
+    var t = $("r-prompt").textContent;
+    var done = function () { $("r-copy").textContent = "Copied"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { $("r-copy").textContent = "Press and hold the text to copy"; }
+      document.body.removeChild(ta);
+    }
+  });
+  $("again").addEventListener("click", reset);
+  $("home").addEventListener("click", reset);
+})();
+</script>
+</body>
+</html>
